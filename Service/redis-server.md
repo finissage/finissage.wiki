@@ -193,6 +193,22 @@ pfcount key # 返回非定 HyperLogLog 的技术估算值。
 pfmerge distkey sourcekey ... # 将多个HyperLogLog 合并为一个 HyperLogLog
 ```
 
+### redis 持久化
+持久化就是吧内存的数据写到磁盘中去，方式服务党纪了内存数据丢失
+redis 提供了两种持久化方式 RDB,AOF
+#### RDB （Redis DataBase)
+核心功能是函数 rdbSave(生成rdb文件)和rdbLoad(从文件加载内存)两个函数
+#### AOP (Append-only File)
+每当执行服务器定时任务或者函数时 flushAppendOnlyFile 函数都会被调用，这个函数这行了一下两个工作
+1. write：根据条件，将aof_buf 中的缓存写入到 aof 文件
+2. sava：根据条件，调用 fsync 或 fdatasync 函数吗，将文件保存到磁盘中
+##### 存储结构
+内次你是redis 通讯协议 RESP 格式的命令文办存储
+##### 比较
+1. aof文件比 rdb更新频率高，有线使用 aof 还原数据
+2. aof 比 rdb 更安全也更大
+3. rdb性能比 aof 好
+4. 如果两个都配置了，有线加载 aof
 
 
 

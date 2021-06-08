@@ -271,7 +271,7 @@ mysqlslap -uroot -proot --concurrency=1000 --iterations 10 -a --auto-generate-sq
 	* 独立表空间可以通过 optimize table 收缩系统文件
 	* 系统表空间会产生 IO 瓶颈
 	* 独立表空间可以同时向多个文件刷新数据
-	* ***建议：ioondb使用独立表空间 ***  
+	* * 建议：ioondb使用独立表空间 *  
 - 特性：
 	* innodb 是一种事务性存储引擎
 	* 完全支持事务的 ACID 特性

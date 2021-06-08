@@ -1,4 +1,4 @@
-# RabbitMQ CTL (rabbitadmin)
+# RabbitMQ admin (rabbitmqadmin)
 
 |功能|操作|
 |:---:|:---:|

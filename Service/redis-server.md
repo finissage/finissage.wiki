@@ -9,7 +9,7 @@ redis.conf 配置项说明如下：
     port 6379
 4. 绑定的主机地址
     bind 127.0.0.1
-5.当 客户端闲置多长时间后关闭连接，如果指定为0，表示关闭该功能
+    5.当 客户端闲置多长时间后关闭连接，如果指定为0，表示关闭该功能
     timeout 300
 6. 指定日志记录级别，Redis总共支持四个级别：debug、verbose、notice、warning，默认为verbose
     loglevel verbose
@@ -24,7 +24,7 @@ redis.conf 配置项说明如下：
     save 300 10
     save 60 10000
     分别表示900秒（15分钟）内有1个更改，300秒（5分钟）内有10个更改以及60秒内有10000个更改。
- 
+
 10. 指定存储至本地数据库时是否压缩数据，默认为yes，Redis采用LZF压缩，如果为了节省CPU时间，可以关闭该选项，但会导致数据库文件变的巨大
     rdbcompression yes
 11. 指定本地数据库文件名，默认值为dump.rdb
@@ -50,7 +50,7 @@ redis.conf 配置项说明如下：
     always：表示每次更新操作后手动调用fsync()将数据写到磁盘（慢，安全） 
     everysec：表示每秒同步一次（折衷，默认值）
     appendfsync everysec
- 
+
 21. 指定是否启用虚拟内存机制，默认值为no，简单的介绍一下，VM机制将数据分页存放，由Redis将访问量较少的页即冷数据swap到磁盘上，访问多的页面由磁盘自动换出到内存中（在后面的文章我会仔细分析Redis的VM机制）
      vm-enabled no
 22. 虚拟内存文件路径，默认值为/tmp/redis.swap，不可多个Redis实例共享
@@ -72,7 +72,7 @@ redis.conf 配置项说明如下：
     activerehashing yes
 30. 指定包含其它的配置文件，可以在同一主机上多个Redis实例之间使用同一份配置文件，而同时各个实例又拥有自己的特定配置文件
     include /path/to/local.conf
-————————————————————————————————————————
+    ————————————————————————————————————————
 
 # Redis 数据类型
 Redis 支持五种数据类型：String（字符串），hash（哈希），list（列表），set（集合），zset（sorted set：有序集合）。
@@ -86,7 +86,7 @@ string类型是 redis 最基本的数据类型， 一个最大能存储 `512MB`.
 ```shell
 set name "redis" #设置key value  注意：一个最大能存储512MB
 get name #根据 key 获取 value
-```  
+```
 
 ## hash（哈希）
 Redis hash 是一个键名对集合。
@@ -97,7 +97,7 @@ Redis hash 是一个 String 类型的 field 和 value 的映射表，hash 特别
 hmset user:1 name "zhangsan" sex "男" age "15" #key 为 user:1 的对象
 hget user:1 name # 获取 user:1 的name
 hgetall user:1  # 获取user:1 整个对象
-```   
+```
 
 ## List（列表）
 Redis 列表是简单的字符串列表，按照插入顺序排序，你可以添加一个元素到列表的头部（左边）或者尾部（右边）
@@ -147,12 +147,13 @@ ______________________________________________
 Redis 命令用于 redis 服务商执行操作。
 要在 Redis 服务商执行命令需要一个redis 客户端，Redis 客户端在我们安装的 Redis 的安装包中。  
 ##Redis 客户端的基本语法为：
+
 ```shell
 redis-server #启动redis服务 
 redis-cli  #链接本地 redis 服务
 redis-cli -h host -p port -a password #链接远程 redis 服务
 ping    #检测 redis 是否启动  返回 pong 已启动
-```  
+```
 
 # Redis 对 redis 的操作命令
 ```shell
@@ -162,7 +163,7 @@ flushall # 清除当前库  ***需谨慎***
 
 # Redis 键（Key）
 Redis 键命令用于管理 Redis 的键
-  
+
 ```shell
 set servce:name "anan"
 set name "anan"  # 设置键值
@@ -187,6 +188,7 @@ Redis HyperLogLog 是用来做技术统计的算法，其有点是:在输入元�
 但是，因为 HyperLogLog 只会根据输入元素来计算技术，而不会存储输入元素本身，是有意 HyperLogLog 不能像集合那样，返回输入的各个元素
 
 HaperLogLog 命令
+
 ```shell
 pfadd arr java # 添加制定元素到 HyperLogLog
 pfcount key # 返回非定 HyperLogLog 的技术估算值。
@@ -196,9 +198,10 @@ pfmerge distkey sourcekey ... # 将多个HyperLogLog 合并为一个 HyperLogLog
 ### redis 持久化
 持久化就是吧内存的数据写到磁盘中去，方式服务党纪了内存数据丢失
 redis 提供了两种持久化方式 RDB,AOF
+
 #### RDB （Redis DataBase)
 核心功能是函数 rdbSave(生成rdb文件)和rdbLoad(从文件加载内存)两个函数
-#### AOP (Append-only File)
+#### AOP (Append Only File)
 每当执行服务器定时任务或者函数时 flushAppendOnlyFile 函数都会被调用，这个函数这行了一下两个工作
 1. write：根据条件，将aof_buf 中的缓存写入到 aof 文件
 2. sava：根据条件，调用 fsync 或 fdatasync 函数吗，将文件保存到磁盘中
@@ -210,43 +213,76 @@ redis 提供了两种持久化方式 RDB,AOF
 3. rdb性能比 aof 好
 4. 如果两个都配置了，有线加载 aof
 
+#### 扩展
+
+1. RDB 持久化方式能够在指定的时间间隔内对你的数据进行快照存储
+2. AOF 持久化方式记录每次对服务器的写操作，当服务器重启的时候回执行这些命令来恢复数据，AOF 命令一 Redis 协议追加保存每次写的操作到文件末尾，Redis 还能对 AOF 文件进行后台重写，使得AOF 文件的体积不至于过大
+3. 只做缓存，如果你只希望你的数据在服务器运行的时候存在，你可以不使用任何持久化
+4. 同事开启两种持久化操作
+   * 在这种情况下，当 redis 重启的时候回有线载入 AOF 文件来恢复原始数据，因为在通常情况下 AOF 文件保存的数据集要比 RDB 文件保存的完整。
+   * RDB 的数据不实时，同事使用两者服务器重启也会找 AOF 文件，建议不使用 AOF 
+5. 性能建议
+   * 因为RDB 文件只作为后备用途，建议只在 Slave 上持久化 RDB 文件，而且只要15分钟备份一次就够，只保留 `save 900 1` 这条规则
+   * 如果开启 AOF， 好处在最恶劣情况下只会丢失不超过两秒数据，启动脚本比较简单，只load自己的 AOF 文件就可以，代价是：
+     * 一带来了持续的IO
+     * 二、AOF 重写的过程中产生新的数据写到新文件造成的阻塞几乎是不可避免的，只要硬盘许可，应该尽量减少 AOF 重写的频率，AOF 重写的基础大小默认是 64M太小了，可以设置到5G，默认超过原大小 100% 大小重写可以改到适当的数值。
+   * 如果不开启 AOF，仅靠master-slave Repllcation 实现高可用性也可以，能声调一大笔 IO, 也减少了重写是带来的系统波动，代价是如果Master、Slave 同时挂掉，会丢失十几分钟的数据，启动脚本也要比较两个 Master、Slave 中的RDB 文件，载入交心的那个，微博就是这种结构。
 
 
 
-<!-- 
-## 启动redis 服务  
+#### Redis 主从复制
+
+> 主从复制，是将一台 Redis 服务器的数据，复制到其他的 Redis 服务器。前者称之为主节点(master/leader),后者称之为从节点(sslave/follower)。数据的复制是单向的，只能由主节点到从节点。master 以写为主，slave 以读为主
+
+##### 一主二从
+
+> 一般情况下一台 master 两台 slave
+>
+> 默认情况下，每台 redis 服务器都是主节点，我们只需要配置从节点就好
+>
+> 主机:读写
+>
+> 从机:只读
+
+* 命令配置（临时，重启后自动变回主机）
+
 ```shell
-redis-server
-```  
-## 查看redis是否启动   
-```shell 
-redis-cli
-```  
+# 查看主从配置信息
+info replication
 
+# 配置从机指向主机地址及端口
+slaveof host port
 
-##  `redis config` 命令  
-#### 获取配置 
+#如果主机断开了手动从机变为主机
+slaveof no one
+```
+
+* 配置文件配置
+
+##### 哨兵模式
+
+1. 配置哨兵 创建 sentinel.conf
+
 ```shell
-config get *  #查看所有配置
-config get [config name] #指定查看配置信息   
-```   
-#### 修改配置
-```shell  
-config set [config name] [new config name]
-``` -->
+# sentinel monitor 被监控的名称 host port 1(后面的这个数字1代表主机挂了，slave 投票看让谁解题成为主机，票数最多的就会成为主机)
+sentinel monitor myredis 127.0.0.1 6379 1
+```
+
+2. 启动哨兵
+
+```shell
+redis-sentinel sentinel.conf
+```
 
 
 
+优点：
 
+* 哨兵集群，基于主从复制模式，所有的主从配置有点。它全有
+* 主从可以切换，故障可以转移，系统的可用性就会更好
+* 小兵模式就是主从模式的升级，收到到自动，更加健壮！
 
+缺点：
 
-
-
-
-
-
-
-
-
-
-
+* Redis 不好在线扩容，集群容量一旦到达上限，在线扩容就十分麻烦
+* 实现哨兵模式的配置其实是很麻烦的

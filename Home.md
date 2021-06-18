@@ -1,5 +1,8 @@
 # 笔记
-
+## 面试题
+* [nginx](面试题/nginx)  
+* [Rabbiemq](面试题/Rabbitmq)
+* [Redis](面试题/Redis)
 ## Java  
 * [Java面试题](java)  
 * [Java8新特性](java_8) 
@@ -8,6 +11,7 @@
 * [Equals和HashCode](Equals_and_HashCode) 
 * [volatile和synchroized区别](volatile_and_synchronized) 
 * [抽象类和接口的区别](abstract_inteface)
+* [JUC](java/Java_JUC)
 
 ## Spring
 * [Spring](Spring)  

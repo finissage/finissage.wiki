@@ -47,5 +47,5 @@ Compartor<Integer> i = (x, y) -> Integer.compare(x , y);
 ### Function<T, R> : 函数型接口
 	R apply(T t);
 
-### Prodicate<T> : 段言型接口
+### Predicate<T> : 段言型接口
 	boolean test(T t)

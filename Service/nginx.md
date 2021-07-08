@@ -59,7 +59,7 @@ wget http://nginx.org/download/nginx-1.9.9.tar.gz
 tar -zxvf nginx-1.9.9.tar.gz
 
 # 编译源码并安装
-```shell
+​```shell
 ./config
 make
 make install
@@ -132,7 +132,7 @@ docker exec -it --user root nginx /sbin/bash
 > kill -USR2 （进程号）  
 > 优雅停止：当进程彻底结束后关闭  
 > 立即停止：立刻切断当前进程  s
-```
+```shell
 nginx -t  # 测试配置是否正确
 nginx -s reload  # 加载新的配置文件
 nginx -s stop  # 立即停止
@@ -143,16 +143,38 @@ nginx -V # 显示nginx版本，编译器版本和配置参数
 ```
 
 ## nginx 配置文件
-> 配置文件位置： /usr/loca/nginx/conf   
+
+> 配置文件位置： /usr/loca/nginx/conf  
+
+###  nginx 核心配置
+
+```shell
+# main段配置信息
+user  nginx;                        # 运行用户，默认即是nginx，可以不进行设置
+worker_processes  auto;             # Nginx 进程数，一般设置为和 CPU 核数一样
+error_log  /var/log/nginx/error.log warn;   # Nginx 的错误日志存放目录
+pid        /var/run/nginx.pid;      # Nginx 服务启动时的 pid 存放位置
+# events段配置信息
+events {
+    use epoll;     # 使用epoll的I/O模型(如果你不知道Nginx该使用哪种轮询方法，会自动选择一个最适合你操作系统的)
+    worker_connections 1024;   # 每个进程允许最大并发数
+}
+```
+
+
 
 #### nginx 虚拟主机
 > 基于域名的虚拟主机
-```vim
+```shell
+#
 http {
-	sendfile on 				# 高效创术文件的模式， 一定要开启
+	sendfile on 				# 高效传输文件的模式， 一定要开启
 	keepalive_timeout 65 		# 客户服务端请求超时时间
 	log_format main xxx 		# 定义日志格式 代号为main
 	access_log /usr/local/access.log main # 日志保存地址 格式代码main
+	
+	include /etc/nginx/cofnig.d/*.conf;  # 加载子配置项
+	
 	server {
 		listen: 80 						# 监听端口
 		server_name: localhost 			# 地址

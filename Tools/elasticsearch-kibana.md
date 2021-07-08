@@ -85,7 +85,7 @@ docker exec -it kibana /bin/bash
 elasticsearch.host: ["http://es:9200"]  # es 是创建的elasticsearch 容器名称 也可以直接写 IP地址
 ```
 
-![image-20210707105003562](C:\Users\Administrator\Documents\test-project\finissage.wiki\Tools\elasticsearch-kibana.assets\image-20210707105003562.png)
+![image-20210708175630234](https://cdn.jsdelivr.net/gh/finissage/image-repository/data/image-20210708175630234.png)
 
 ##### 修改中文显示
 
@@ -94,7 +94,7 @@ elasticsearch.host: ["http://es:9200"]  # es 是创建的elasticsearch 容器名
 i18n.locale: "zh-CN"
 ```
 
-![image-20210707105419848](C:\Users\Administrator\Documents\test-project\finissage.wiki\Tools\elasticsearch-kibana.assets\image-20210707105419848.png)
+![image-20210708175528656](https://cdn.jsdelivr.net/gh/finissage/image-repository/data/image-20210708175528656.png)
 
 ### 安装插件
 
@@ -142,6 +142,26 @@ docker reatart es
 >
 > 下载地址：https://github.com/medcl/elasticsearch-analysis-ik/releases/download/v7.13.2/elasticsearch-analysis-ik-7.13.2.zip  这里版本最好查看官方文档和 es 的对应关系
 
+##### 安装插件
+
+```shell
+# 在宿主机上下载插件（容器内很可能没有 wget 命令）
+wget https://github.com/medcl/elasticsearch-analysis-ik/releases/download/v7.13.2/elasticsearch-analysis-ik-7.13.2.zip
+
+# 拷贝插件到容器内部
+docker cp v7.13.2.tar.gz es:/usr/share/elasticsearch/plugins/ 
+
+# 进入容器内部安装
+docker exec -it es 
+
+# 到 plugins 下解压插件,解压完删除源文件
+tar -xzvf v7.13.2.tar.gz && rm -f v7.13.2.tar.gz
+# 退出容器 重启es,并查看日志
+docker restart es && docker logs --tail 20 es 
+```
+
+
+
 ## Elasticsearch 核心概念
 
 ### 集群（cluster）
@@ -162,7 +182,7 @@ node.name: 节点名称
 
 查看节点名称
 
-![image-20210708134439466](C:\Users\Administrator\Documents\test-project\finissage.wiki\Tools\elasticsearch-kibana.assets\image-20210708134439466.png)
+![image-20210708175813946](https://cdn.jsdelivr.net/gh/finissage/image-repository/data/image-20210708175813946.png)
 
 ### 索引（index）
 
@@ -202,7 +222,7 @@ setting 设置一个索引的基本信息，如分片数量等
 
 
 
-## Rest 风格说明
+### Rest 风格说明
 
 | Method | Url地址                                         | 描述                   |
 | ------ | ----------------------------------------------- | ---------------------- |
@@ -217,7 +237,7 @@ setting 设置一个索引的基本信息，如分片数量等
 
 #### 字段类型概念
 
-* ![img](https://cdn.jsdelivr.net/gh/finissage/image-repository/data/1853022-20200920102635101-1577990369.png)
+![img](https://cdn.jsdelivr.net/gh/finissage/image-repository/data/cdbf6c81800a19d8f53e3b174933dd8da61e4636.jpeg)
 
 #### 详细介绍
 
@@ -261,7 +281,126 @@ elasticsearch 中没有专门的 Array 数据类型，在默认情况下，任�
 
 ip 类型的字段用于存储 `IPv4` 或者 `IPv6` 的地址
 
+## API 操作
 
+### 索引操作
+
+#### mapping
+
+> 类似于数据库 `schema` 的定义，`mapping` 会吧文档映射成 `lucene` 需要的扁平格式，一个 `mapping` 属于一个索引的 `type`，一个 `type` 中有一个 `mapping` 定义，7.X 后一个索引只有一个 `type`，所以不需要在 `mapping` 中定义 `type` 信息。[字段类型参考](#字段类型)
+
+写入文档的时候，索引不存在，会自动创建索引，无需手动创建，`es` 会根据内容推荐字段的类型，推断会不准确，可能造成某些功能无法使用，例如 范围查询。
+
+##### 类型自动识别关系
+
+| json类型 | es                                                           |
+| -------- | ------------------------------------------------------------ |
+| 字符串   | 1. 匹配日期格式，设置成 `date`<br />2. 数字设置成 `float` 或者 `long`，该选项默认关闭<br />3. 设置成 `text`,并且增加 `keyword` 子字段 |
+| 布尔值   | boolean                                                      |
+| 浮点数   | float                                                        |
+| 整数     | long                                                         |
+| 对象     | object                                                       |
+| 数组     | 由第一个非空数值的类型决定                                   |
+| 空       | 忽略                                                         |
+
+#### mapping 格式
+
+```json
+{
+    "mappings":{
+        "_doc":{
+            "_all":{
+                "enabled":false   // 默认情况，ElasticSarch自动使用_all所有的文档的域都会被加到_all中进行索引。可以使用"_all" : {"enabled":false} 开关禁用它。如果某个域不希望被加到_all中，可以使用"include_in_all":false关闭
+            },
+            "properties":{
+                "uuid":{
+                    "type":"text",
+                    "copy_to":"_search_all", // 对应_search_all字段，可以对其进行全文检索
+                    "fields":{
+                        "keyword":{
+                            "type":"keyword",  
+                            "ignore_above":150  // ignore_above 默认值是256，当字段文本的长度大于指定值时，不做倒排索引。
+                        }
+                    }
+                },
+                "name":{
+                    "type":"text",
+                    "copy_to":"_search_all",
+                    "analyzer":"ik_max_word",  // ik_max_word 插件会最细粒度分词
+                    "search_analyzer":"ik_smart",  // ik_smart 粗粒度分词
+                    "fields":{
+                        "keyword":{
+                            "type":"keyword",
+                            "ignore_above":150
+                        }
+                    }
+                },
+                "dt_from_explode_time":{
+                    "type":"date",
+                    "copy_to":"_search_all",
+                    "format":"strict_date_optional_time||epoch_millis"
+                },
+                "_search_all":{
+                    "type":"text"
+                }
+            },
+            "date_detection":false,  // 关闭日期自动检测，如果开启，会对于设置为日期格式的字段进行判断
+            "dynamic_templates":[   // 用于自定义在动态添加field的时候自动给field设置的数据类型
+                {
+                    "strings":{
+                        "match_mapping_type":"string",
+                        "mapping":{
+                            "type":"text",
+                            "copy_to":"_search_all",
+                            "fields":{
+                                "keyword":{
+                                    "type":"keyword",
+                                    "ignore_above":150
+                                }
+                            }
+                        }
+                    }
+                }
+            ]
+        }
+    },
+    "settings":{
+        "index":{
+            "number_of_shards":6, // 分片数量
+            "number_of_replicas":1  // 副本数量
+        }
+    }
+}
+```
+
+#### 自定义常用参数
+
+* **index:** 设置该字段不作为搜索条件
+
+>  默认所有字段都构建倒排索引（所有字段均可以作为搜索条件搜索），比如手机号我们不想作为搜索条件，设置 index：false（默认true）可以不创建倒排索引，可以排除恶意搜索
+
+* **null_value:** 设置字段可以为 `null` 值**（只限于 `keyword` 和 `date` 类型)**
+
+> 对于文档中为 `null` 的字段（默认不能为`null`），无法指定` null` 来搜索，可以通过 `mapping` 中为该字段 `null_value` 属性的值,在搜索该字段为 `null` 的文档时，使用替代值即可（`null` 替代值）
+
+* copy_to: 将多个字段合并，用于分词查询
+
+  > 通过在字段中使用这个属性，可以贾昂多个字段的值拷贝到另一个字段中(该字段最终会进行分词处理)
+
+查看一个索引当前的 `mapping`
+
+```
+GET /compeny/_mapping
+```
+
+修改 mapping 字段类型
+
+> 1. 如果是增加字段，根据 `Dynamic` 的设置分为以下三种情况：
+>    1. 当 `Dynamic` 设置成 `true` 时，一旦有新增字段文档写入，`mapping` 也同时更新。
+>    2. 当 `Dynamic` 设置成 `false` 时，索引的 `mapping` 是不会被更新的，新增字段的数据无法被索引，也就是无法被搜索，但是信息会出现在 `_source` 里。
+>    3. 当 `Dynamic` 设置成 `strict` 时，文档写入会失败。
+> 2. 已有的字段，一旦数据写入，不支持修改。因为 `es` 是根据 `lucene` 实现的倒排序索引，一旦生成就不允许修改
+> 3. 修改字段数据类型，会导致已经被索引的文档不能被搜索
 
 ### 文档操作
 
